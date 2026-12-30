@@ -3534,6 +3534,39 @@ def test__construct_responses_api_input_ai_message_with_tool_calls_and_content()
     assert "id" not in result[1]
 
 
+def test__construct_responses_api_input_keeps_reused_tool_call_ids() -> None:
+    """A call is kept when an earlier turn had one with the same ID.
+
+    Some providers start at `call_0` in every turn, so a conversation that began with
+    one of them can hold the same ID twice.
+    """
+    messages: list[BaseMessage] = []
+    for location in ("Paris", "Rome"):
+        messages += [
+            HumanMessage(f"Weather in {location}?"),
+            AIMessage(
+                "",
+                tool_calls=[
+                    {
+                        "type": "tool_call",
+                        "id": "call_0",
+                        "name": "get_weather",
+                        "args": {"location": location},
+                    }
+                ],
+            ),
+            ToolMessage("Sunny", tool_call_id="call_0"),
+        ]
+
+    result = _construct_responses_api_input(messages)
+
+    assert [
+        json.loads(item["arguments"])["location"]
+        for item in result
+        if item.get("type") == "function_call"
+    ] == ["Paris", "Rome"]
+
+
 def test__construct_responses_api_input_tool_message_conversion() -> None:
     """Test that tool messages are properly converted to function_call_output."""
     messages = [

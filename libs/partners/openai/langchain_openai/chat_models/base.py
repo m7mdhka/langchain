@@ -5292,6 +5292,7 @@ def _construct_responses_api_input(
                 }
                 input_.append(function_call_output)
         elif msg["role"] == "assistant":
+            first_item = len(input_)
             if isinstance(msg.get("content"), list):
                 for block in msg["content"]:
                     if isinstance(block, dict) and (block_type := block.get("type")):
@@ -5404,7 +5405,7 @@ def _construct_responses_api_input(
             if tool_calls := msg.pop("tool_calls", None):
                 content_call_ids = {
                     block["call_id"]
-                    for block in input_
+                    for block in input_[first_item:]
                     if block.get("type") in ("function_call", "custom_tool_call")
                     and "call_id" in block
                 }
