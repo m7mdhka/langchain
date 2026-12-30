@@ -143,6 +143,11 @@ def parse_partial_json(s: str, *, strict: bool = False) -> Any:
             else:
                 new_chars.pop()
                 ends.pop()
+                # Whitespace is never what makes a candidate parse, so a long run
+                # of it at the end is dropped at once.
+                while new_chars and new_chars[-1].isspace():
+                    new_chars.pop()
+                    ends.pop()
 
     # If we got here, we ran out of characters to remove
     # and still couldn't parse the string as JSON, so return the parse error

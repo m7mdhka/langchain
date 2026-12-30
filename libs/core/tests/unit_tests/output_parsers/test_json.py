@@ -275,6 +275,9 @@ def test_parse_partial_json(json_strings: tuple[str, str]) -> None:
         # Raw newlines become two-character escapes during repair, so the
         # decoder's error offset runs ahead of the list index it maps to.
         '{"foo": "' + "x\n" * 5_000 + '"} ' + "junk " * 2_000,
+        # A model that falls into writing whitespace after a key.
+        '{"foo": "bar", "baz": ' + " " * 20_000,
+        '{"foo": "bar", "baz": ' + "\n" * 20_000 + ", " + "\t" * 20_000,
     ],
 )
 def test_parse_partial_json_long_invalid_tail(
